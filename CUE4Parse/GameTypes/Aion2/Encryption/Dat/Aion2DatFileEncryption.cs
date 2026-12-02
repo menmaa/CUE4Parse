@@ -5,6 +5,7 @@ using CUE4Parse.Encryption.Aes;
 using CUE4Parse.FileProvider;
 using CUE4Parse.GameTypes.Aion2.Objects;
 using CUE4Parse.UE4.Exceptions;
+using K4os.Compression.LZ4;
 
 namespace CUE4Parse.GameTypes.Aion2.Encryption.Aes;
 
@@ -55,6 +56,27 @@ public sealed partial class Aion2DatFileEncryption
             Log.Error(e, "Failed to read key_manifest.dat");
             throw;
         }
+    }
+
+    // The decrypted compressed payload starts with an opaque prefix before the LZ4 block.
+    // Older clients used 0x20 bytes, newer ones use 0x30.
+    private static readonly int[] _compressedPayloadOffsets = [0x30, 0x20];
+
+    private static byte[] DecodeCompressedPayload(ReadOnlySpan<byte> decrypted, int packedSize, int rawSize, string kind)
+    {
+        var output = new byte[rawSize];
+        var lastResult = -1;
+        foreach (var offset in _compressedPayloadOffsets)
+        {
+            if (packedSize > decrypted.Length - offset)
+                continue;
+
+            lastResult = LZ4Codec.Decode(decrypted.Slice(offset, packedSize), output);
+            if (lastResult == output.Length)
+                return output;
+        }
+
+        throw new ParserException($"AION2 {kind} LZ4 decode failed ({lastResult}/{output.Length})");
     }
 
     private static byte[] DeriveHeaderKey(ulong seed, EHeaderType type)
@@ -132,6 +154,7 @@ public sealed partial class Aion2DatFileEncryption
     private enum EEncryptionType : int
     {
         CompressedAES = 2,
-        XorAES = 3
+        XorAES = 3,
+        XorAESBlockTable = 4 // XorAES whose rows are stored in an LZ4-compressed "ATBK" block table
     }
 }
