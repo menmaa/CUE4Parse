@@ -23,7 +23,7 @@ public sealed partial class Aion2DatFileEncryption
         if (header.EncryptionType != EEncryptionType.CompressedAES)
             throw new ParserException($"Unsupported AION2 L10N encryption type '{header.EncryptionType}'");
         if (header.AlignedSize <= 0 || header.AlignedSize > Ar.Length - Ar.Position ||
-            header.PackedSize <= 0 || header.PackedSize > header.AlignedSize - 0x20 || header.RawSize <= 0)
+            header.PackedSize <= 0 || header.PackedSize > header.AlignedSize - MinCompressedPayloadOffset || header.RawSize <= 0)
             throw new ParserException("Invalid AION2 L10N payload sizes");
         if (!AesKeys.TryGetValue(seed, out var key))
             throw new ParserException("AION2 L10N encryption key not found in manifest");

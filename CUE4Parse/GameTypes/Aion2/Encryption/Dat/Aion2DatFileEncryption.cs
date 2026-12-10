@@ -59,8 +59,9 @@ public sealed partial class Aion2DatFileEncryption
     }
 
     // The decrypted compressed payload starts with an opaque prefix before the LZ4 block.
-    // Older clients used 0x20 bytes, newer ones use 0x30.
-    private static readonly int[] _compressedPayloadOffsets = [0x30, 0x20];
+    // Older clients used 0x20 bytes, later ones 0x30, and current ones 0x10.
+    private static readonly int[] _compressedPayloadOffsets = [0x30, 0x20, 0x10];
+    private const int MinCompressedPayloadOffset = 0x10;
 
     private static byte[] DecodeCompressedPayload(ReadOnlySpan<byte> decrypted, int packedSize, int rawSize, string kind)
     {
