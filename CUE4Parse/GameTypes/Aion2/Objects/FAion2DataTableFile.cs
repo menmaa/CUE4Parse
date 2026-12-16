@@ -34,6 +34,8 @@ public class FAion2DataTableFile : FAion2DataFile
             "ClientSliderSettingsTableItem" => "SliderSettingsTableItem",
             "EnvObjDataTableItem" => "EnvObjTableItem",
             "FieldEventPlatformerDilemmaTableItem" => "FieldEventDilemmaTableItem",
+            "HousingBuildingExpandDataTableItem" => "HousingBuildingExpandTableItem",
+            "HousingCatalogDataTableItem" => "HousingCatalogTableItem",
             "KiskDataTableItem" => "KiskTableItem",
             "MonsterPartsDataTableItem" => "PartsDataTableItem",
             "PeriodItemCollectionTableItem" => "PeriodCollectionTableItem",
